@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz IAF - Inscripcion de Armas de Fuego</title>
+<style>
+:root {
+  --azul-oscuro: #1565C0;
+  --azul-medio: #1976D2;
+  --azul-fondo: #E3F2FD;
+  --azul-borde: #BBDEFB;
+  --blanco: #FFFFFF;
+  --texto: #1A237E;
+  --verde: #2E7D32;
+  --rojo: #C62828;
+  --verde-fondo: #E8F5E9;
+  --rojo-fondo: #FFEBEE;
+  --naranja: #E65100;
+  --amarillo-fondo: #FFFDE7;
+  --amarillo-borde: #F9A825;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--azul-fondo);
+  color: var(--texto);
+  min-height: 100vh;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* HEADER */
+header {
+  background: var(--azul-oscuro);
+  color: var(--blanco);
+  padding: 14px 16px;
+  text-align: center;
+}
+header h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.2px; }
+header p { font-size: 0.78rem; opacity: 0.8; margin-top: 2px; }
+
+/* TABS */
+.tabs {
+  display: flex;
+  background: var(--azul-medio);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.tab-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.72);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s, background 0.15s;
+  min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-btn.active { color: var(--blanco); background: rgba(255,255,255,0.1); border-bottom-color: var(--blanco); }
+.tab-btn:hover { color: var(--blanco); background: rgba(255,255,255,0.12); }
+
+/* PANELS */
+.panel { display: none; padding: 14px; max-width: 760px; margin: 0 auto; }
+.panel.active { display: block; }
+
+/* CARD */
+.card {
+  background: var(--blanco);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 6px rgba(21,101,192,0.1);
+  border: 1px solid var(--azul-borde);
+}
+
+/* PROGRESO GUARDADO */
+.continuar-card {
+  background: var(--amarillo-fondo);
+  border: 1px solid var(--amarillo-borde);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.ct-titulo { font-weight: 700; font-size: 0.93rem; color: #5D4037; margin-bottom: 3px; }
+.ct-info { font-size: 0.82rem; color: #795548; margin-bottom: 12px; }
+.continuar-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-continuar {
+  padding: 10px 18px;
+  background: var(--azul-oscuro);
+  color: var(--blanco);
+  border: none;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 42px;
+  transition: background 0.15s;
+}
+.btn-continuar:hover { background: var(--azul-medio); }
+.btn-borrar {
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--rojo);
+  border: 1.5px solid var(--rojo);
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 42px;
+  transition: background 0.15s;
+}
+.btn-borrar:hover { background: var(--rojo-fondo); }
+
+/* INTRO */
+.intro-titulo { font-size: 1.1rem; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 6px; }
+.intro-desc { font-size: 0.87rem; color: #555; margin-bottom: 20px; }
+
+/* SECCIONES DE MODOS */
+.seccion-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  color: #888;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+.modo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.modo-btn {
+  padding: 13px 10px;
+  border: 2px solid var(--azul-borde);
+  border-radius: 10px;
+  background: var(--blanco);
+  cursor: pointer;
+  text-align: center;
+  color: var(--texto);
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  min-height: 66px;
+  -webkit-tap-highlight-color: transparent;
+}
+.modo-btn:hover, .modo-btn:focus { border-color: var(--azul-medio); background: var(--azul-fondo); outline: none; }
+.modo-btn:active { transform: scale(0.97); }
+.mb-nombre { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 3px; }
+.mb-desc { display: block; font-size: 0.72rem; color: #666; }
+.modo-btn.cat-practica { border-color: #C5CAE9; }
+.modo-btn.cat-practica:hover { border-color: #3F51B5; background: #E8EAF6; }
+.modo-btn.cat-dificil { border-color: #FFCDD2; }
+.modo-btn.cat-dificil:hover { border-color: var(--rojo); background: var(--rojo-fondo); }
+
+/* QUIZ ACTIVO */
+#quiz-area { display: none; }
+.prog-row { display: flex; justify-content: space-between; font-size: 0.79rem; color: #555; margin-bottom: 5px; }
+.prog-wrap { background: var(--azul-borde); border-radius: 20px; height: 7px; margin-bottom: 16px; overflow: hidden; }
+.prog-bar { background: var(--azul-medio); height: 100%; border-radius: 20px; transition: width 0.35s ease; }
+.q-badge {
+  font-size: 0.7rem; background: var(--azul-oscuro); color: var(--blanco);
+  padding: 3px 10px; border-radius: 20px; display: inline-block; margin-bottom: 11px;
+}
+.q-texto { font-size: 1rem; font-weight: 600; line-height: 1.55; margin-bottom: 16px; }
+.opciones { display: flex; flex-direction: column; gap: 9px; }
+.opcion-btn {
+  padding: 12px 15px;
+  border: 2px solid var(--azul-borde);
+  border-radius: 9px;
+  background: var(--blanco);
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.91rem;
+  line-height: 1.4;
+  color: var(--texto);
+  transition: border-color 0.12s, background 0.12s;
+  min-height: 44px;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.opcion-btn:hover:not(:disabled) { border-color: var(--azul-medio); background: var(--azul-fondo); }
+.opcion-btn.correcta { background: var(--verde-fondo); border-color: var(--verde); color: var(--verde); font-weight: 600; }
+.opcion-btn.incorrecta { background: var(--rojo-fondo); border-color: var(--rojo); color: var(--rojo); font-weight: 600; }
+.opcion-btn:disabled { cursor: default; }
+.feedback { margin-top: 12px; padding: 11px 14px; border-radius: 9px; font-size: 0.88rem; line-height: 1.5; display: none; }
+.feedback.correcto { background: var(--verde-fondo); border: 1px solid var(--verde); color: var(--verde); }
+.feedback.incorrecto { background: var(--rojo-fondo); border: 1px solid var(--rojo); color: var(--rojo); }
+.fb-titulo { font-weight: 700; margin-bottom: 3px; font-size: 0.92rem; }
+.btn-sig {
+  margin-top: 14px; width: 100%; padding: 13px;
+  background: var(--azul-oscuro); color: var(--blanco); border: none;
+  border-radius: 9px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+  display: none; transition: background 0.15s; min-height: 44px;
+}
+.btn-sig:hover { background: var(--azul-medio); }
+
+/* RESULTADO */
+#resultado-area { display: none; }
+.res-pct { font-size: 3.5rem; font-weight: 900; text-align: center; color: var(--azul-oscuro); line-height: 1; }
+.res-lbl { text-align: center; font-size: 1rem; font-weight: 700; margin: 8px 0 18px; }
+.lbl-aprobado { color: var(--verde); }
+.lbl-advertencia { color: var(--naranja); }
+.lbl-reprobado { color: var(--rojo); }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.stat-box { background: var(--azul-fondo); border-radius: 9px; padding: 11px 8px; text-align: center; border: 1px solid var(--azul-borde); }
+.stat-box .sv { font-size: 1.6rem; font-weight: 800; color: var(--azul-oscuro); }
+.stat-box .sl { font-size: 0.7rem; color: #555; margin-top: 1px; }
+.btn-reiniciar {
+  width: 100%; padding: 13px; background: var(--azul-oscuro); color: var(--blanco);
+  border: none; border-radius: 9px; font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; transition: background 0.15s; min-height: 44px;
+}
+.btn-reiniciar:hover { background: var(--azul-medio); }
+.rev-hdr { font-size: 0.9rem; font-weight: 700; margin: 16px 0 9px; color: var(--azul-oscuro); }
+.rev-item { padding: 9px 12px; border-radius: 7px; margin-bottom: 7px; font-size: 0.85rem; line-height: 1.45; }
+.rev-item.ok { background: var(--verde-fondo); border-left: 3px solid var(--verde); }
+.rev-item.mal { background: var(--rojo-fondo); border-left: 3px solid var(--rojo); }
+
+/* REQUISITOS */
+.req-h2 { color: var(--azul-oscuro); font-size: 0.98rem; font-weight: 700; margin-bottom: 12px; padding-bottom: 7px; border-bottom: 2px solid var(--azul-borde); }
+.req-list { list-style: none; }
+.req-list li { padding: 9px 12px; margin-bottom: 7px; background: var(--azul-fondo); border-radius: 7px; border-left: 4px solid var(--azul-medio); line-height: 1.5; font-size: 0.87rem; }
+.alerta-req { background: var(--amarillo-fondo); border: 1px solid var(--amarillo-borde); border-radius: 9px; padding: 11px 14px; font-size: 0.85rem; line-height: 1.5; margin-bottom: 12px; }
+
+/* RESPONSIVE */
+@media (max-width: 520px) { .modo-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 340px) { .modo-grid { grid-template-columns: 1fr; } }
+@media (max-width: 380px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) {
+  .panel { padding: 10px; }
+  .card { padding: 15px; }
+  header h1 { font-size: 0.98rem; }
+  .tab-btn { font-size: 0.78rem; padding: 11px 6px; }
+  .q-texto { font-size: 0.96rem; }
+  .res-pct { font-size: 2.8rem; }
+  .opcion-btn { font-size: 0.88rem; padding: 11px 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Quiz IAF - Inscripcion de Armas de Fuego</h1>
+  <p>Cartilla de Conocimientos · DGMN Chile</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('quiz', this)">Estudiar / Quiz</button>
+  <button class="tab-btn" onclick="showTab('requisitos', this)">Requisitos de Inscripcion</button>
+</div>
+
+<!-- ===================== PANEL QUIZ ===================== -->
+<div id="panel-quiz" class="panel active">
+
+  <div id="inicio-area">
+
+    <!-- Continuar progreso -->
+    <div id="continuar-area" style="display:none">
+      <div class="continuar-card">
+        <div class="ct-titulo">Progreso guardado - Modo Dificil</div>
+        <div class="ct-info" id="continuar-info"></div>
+        <div class="continuar-btns">
+          <button class="btn-continuar" onclick="continuarDificil()">Continuar</button>
+          <button class="btn-borrar" onclick="borrarProgreso()">Borrar progreso</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="intro-titulo">Selecciona un modo de estudio</div>
+      <div class="intro-desc">Practica con preguntas reales de la cartilla oficial. El sistema te corregira en tiempo real y mostrara tu porcentaje al finalizar. El minimo aprobatorio en el examen oficial es 80%.</div>
+
+      <div class="seccion-label">Modos de examen</div>
+      <div class="modo-grid">
+        <button class="modo-btn" onclick="iniciarQuiz('rapido')">
+          <span class="mb-nombre">Quiz Rapido</span>
+          <span class="mb-desc">10 preguntas · Mixto</span>
+        </button>
+        <button class="modo-btn" onclick="iniciarQuiz('medio')">
+          <span class="mb-nombre">Medio</span>
+          <span class="mb-desc">20 preguntas · Mixto</span>
+        </button>
+        <button class="modo-btn cat-dificil" onclick="iniciarQuiz('dificil')">
+          <span class="mb-nombre">Dificil</span>
+          <span class="mb-desc">155 preguntas · Progreso guardado</span>
+        </button>
+      </div>
+
+      <div class="seccion-label">Practica por categoria</div>
+      <div class="modo-grid">
+        <button class="modo-btn cat-practica" onclick="iniciarQuiz('vf')">
+          <span class="mb-nombre">Verdadero / Falso</span>
+          <span class="mb-desc">100 preguntas</span>
+        </button>
+        <button class="modo-btn cat-practica" onclick="iniciarQuiz('alternativas')">
+          <span class="mb-nombre">Seleccion Multiple</span>
+          <span class="mb-desc">40 preguntas</span>
+        </button>
+        <button class="modo-btn cat-practica" onclick="iniciarQuiz('desarrollo')">
+          <span class="mb-nombre">Desarrollo</span>
+          <span class="mb-desc">15 preguntas</span>
+        </button>
+      </div>
+    </div>
+  </div><!-- /inicio-area -->
+
+  <!-- Quiz activo -->
+  <div id="quiz-area">
+    <div class="card">
+      <div class="prog-row">
+        <span id="prog-texto">Pregunta 1 de 10</span>
+        <span id="prog-pts">0 correctas</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+      <span class="q-badge" id="q-tipo">Verdadero / Falso</span>
+      <div class="q-texto" id="q-texto"></div>
+      <div class="opciones" id="q-opciones"></div>
+      <div class="feedback" id="q-feedback">
+        <div class="fb-titulo" id="fb-titulo"></div>
+        <div id="fb-exp"></div>
+      </div>
+      <button class="btn-sig" id="btn-sig" onclick="siguiente()">Siguiente</button>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  <div id="resultado-area">
+    <div class="card">
+      <div class="res-pct" id="res-pct">0%</div>
+      <div class="res-lbl" id="res-lbl"></div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="sv" id="res-ok">0</div><div class="sl">Correctas</div></div>
+        <div class="stat-box"><div class="sv" id="res-mal">0</div><div class="sl">Incorrectas</div></div>
+        <div class="stat-box"><div class="sv" id="res-tot">0</div><div class="sl">Total</div></div>
+      </div>
+      <button class="btn-reiniciar" onclick="reiniciar()">Volver al inicio</button>
+      <div class="rev-hdr">Revision de respuestas</div>
+      <div id="rev-lista"></div>
+    </div>
+  </div>
+
+</div><!-- /panel-quiz -->
+
+<!-- ===================== PANEL REQUISITOS ===================== -->
+<div id="panel-requisitos" class="panel">
+
+  <div class="card">
+    <div class="req-h2">Requisitos para Inscripcion de Arma de Fuego</div>
+    <div class="alerta-req">
+      <strong>Nota:</strong> Los horarios de atencion varian segun la sucursal de la Autoridad Fiscalizadora.
+      Consultalos directamente en <strong>www.dgmn.cl</strong>
+    </div>
+    <ul class="req-list">
+      <li><strong>Fotocopia Cedula de Identidad</strong> por ambos lados.</li>
+      <li><strong>Certificado Medico Psiquiatra</strong> — vigencia: 90 dias habiles desde su emision. El formato debe corresponder al reglamento complementario, pag. 94.</li>
+      <li><strong>Certificado de Antecedentes para Fines Especiales</strong> — vigencia: 60 dias habiles. Acredita no haber sido condenado por crimen o simple delito, ni sancionado por Violencia Intrafamiliar (Ley N 19.325).</li>
+      <li><strong>Certificado del Banco de Pruebas de Chile</strong> — otorgado por la casa comercial (armeria). Requerido para toda arma que se inscriba por primera vez.</li>
+      <li><strong>Orden de Compra</strong> de la casa comercial (armeria) autorizada por la DGMN.</li>
+      <li><strong>Acreditacion del origen de fondos</strong> utilizados para adquirir el arma: liquidacion de sueldo, cotizaciones previsionales, contrato de trabajo, declaraciones de impuestos, liquidaciones de pension o boletas de honorarios.</li>
+      <li><strong>Fotografia del lugar de almacenamiento</strong> del arma: caja de seguridad y puerta de acceso a la dependencia. La caja debe contar con chapa metalica. Las fotos deben presentarse en papel fotografico a color, 10x15 cm.</li>
+      <li><strong>Acreditar conocimientos</strong> sobre conservacion, mantenimiento y manejo de armas de fuego mediante un curso especializado con instruccion practica de tiro y teorica.</li>
+      <li><strong>Comprobacion de domicilio</strong> — realizada por personal de Carabineros del sector al momento de solicitar fecha y hora de examen.</li>
+      <li><strong>Rendir examen de conocimientos</strong> en la Autoridad Fiscalizadora con un minimo de <strong>80% de respuestas correctas</strong>. La cartilla esta disponible en www.dgmn.cl.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="req-h2">Para uso deportivo (con permiso de transporte)</div>
+    <ul class="req-list">
+      <li><strong>Certificado de socio del club</strong> (visado al reverso por el presidente del club deportivo).</li>
+      <li><strong>Certificado de federacion</strong> del club, indicando que se encuentra federado.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="req-h2">Para uso de caza (con permiso de transporte)</div>
+    <ul class="req-list">
+      <li>Fotocopia Cedula de Identidad (por ambos lados).</li>
+      <li>Certificado de Antecedentes para Fines Especiales.</li>
+      <li>Fotocopia del documento entregado por el <strong>SAG al dia</strong>, o certificado del club indicando que la persona es socia y esta federada.</li>
+      <li>Foto tamano carnet con nombre y RUT (3x2 cm).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="req-h2">Informacion adicional clave</div>
+    <ul class="req-list">
+      <li>La inscripcion solo autoriza mantener el arma en el <strong>domicilio declarado</strong> (no permite porte).</li>
+      <li>Debe renovarse la acreditacion de conocimientos y aptitud psicofisica cada <strong>5 anos</strong>.</li>
+      <li>Cambio de domicilio: informar en un plazo maximo de <strong>15 dias</strong>.</li>
+      <li>Robo o extravio: informar en un plazo maximo de <strong>5 dias</strong> ante la AF y Carabineros.</li>
+      <li>Permiso de transporte: vigencia <strong>2 anos</strong>. Permiso de porte: vigencia <strong>1 ano</strong>.</li>
+      <li>Tenencia maxima de municion para defensa personal: <strong>100 cartuchos por arma inscrita</strong>.</li>
+      <li>Tenencia maxima de cartuchos de proyectil multiple (escopeta) con permiso de caza/deporte: <strong>2.000 en total</strong> en el domicilio.</li>
+      <li><strong>Debe presentarse la totalidad de la documentacion</strong> para obtener fecha y hora del examen.</li>
+    </ul>
+  </div>
+
+</div><!-- /panel-requisitos -->
+
+<script>
+// ============================================================
+// BANCO DE PREGUNTAS - 155 en total
+// ============================================================
+const questions = [
+  // ===== VERDADERO / FALSO (id 1-100) =====
+  {id:1,tipo:"Verdadero / Falso",texto:"La inscripcion de un arma no permite el porte de ella, solo acredita la posesion de la misma y debe mantenerse en el domicilio declarado.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. La inscripcion solo autoriza mantener el arma en el domicilio declarado; no constituye permiso de porte."},
+  {id:2,tipo:"Verdadero / Falso",texto:"Todos los tramites de inscripcion de un arma de fuego deben ser realizados unica y exclusivamente por el interesado y ante la Autoridad Fiscalizadora.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Los tramites de inscripcion deben realizarse en forma personal ante la Autoridad Fiscalizadora."},
+  {id:3,tipo:"Verdadero / Falso",texto:"Cuando se trata de armas de coleccion, tanto las que esten en buen estado de operacion o que no se encuentren operacionales, no es necesario que sean inscritas.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Todas las armas de fuego deben ser inscritas, incluyendo las de coleccion."},
+  {id:4,tipo:"Verdadero / Falso",texto:"La vigencia del permiso de transporte de arma de caza o deporte es de 2 anos.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El permiso de transporte para caza o deporte tiene vigencia de 2 anos."},
+  {id:5,tipo:"Verdadero / Falso",texto:"Las transferencias pueden ser efectuadas ante un Notario Publico que puede reemplazar a la Autoridad Fiscalizadora.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Las transferencias de armas solo deben ser realizadas ante la Autoridad Fiscalizadora de la Ley 17.798."},
+  {id:6,tipo:"Verdadero / Falso",texto:"El certificado de asistencia tecnica del arma sirve solo para certificar las caracteristicas tecnicas del arma y en ningun caso para demostrar la propiedad del arma.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El certificado de asistencia tecnica certifica las caracteristicas tecnicas del arma, no la propiedad."},
+  {id:7,tipo:"Verdadero / Falso",texto:"Las armas de Caza son: Escopetas de carga unica o de repeticion de cualquier calibre, Rifles calibre 22 de carga unica o repeticion y Fusil o rifle lanza arpon.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Esa es la definicion de armas de caza segun la ley."},
+  {id:8,tipo:"Verdadero / Falso",texto:"Las armas de Coleccion son: cualquier tipo de arma permitida por la ley, nueva o usada, apta o no para el disparo, que por su estetica, diseno, lugar y ano de fabricacion, interes historico, caracteristicas especiales u otros aspectos merezcan ser calificadas como tales.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Esa es la definicion de armas de coleccion."},
+  {id:9,tipo:"Verdadero / Falso",texto:"Las armas de Caza Mayor son: Escopetas de carga unica o de repeticion de cualquier calibre, rifles de carga unica o de repeticion, fusil de carga unica o de repeticion, carabinas de carga unica o repeticion y revolvers.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Esa es la clasificacion de armas de caza mayor."},
+  {id:10,tipo:"Verdadero / Falso",texto:"Para trasladar el arma de un lugar a otro se debe contar con una guia de libre transito.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Para trasladar el arma se requiere una Guia de Libre Transito otorgada por la Autoridad Fiscalizadora."},
+  {id:11,tipo:"Verdadero / Falso",texto:"Si el poseedor de un arma inscrita es sancionado por Violencia Intrafamiliar (Ley N 19.325), la DGMN debera proceder a cancelar la respectiva inscripcion previo mandato del Tribunal.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. La sancion por VIF implica la cancelacion de la inscripcion del arma."},
+  {id:12,tipo:"Verdadero / Falso",texto:"En caso que el propietario de un arma extraviada o robada la recuperara, este debera informar por escrito de ello a la Autoridad Fiscalizadora, con el fin de levantar la constancia de robo o extravio.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Se debe informar la recuperacion para levantar la constancia en el Registro Nacional de Armas."},
+  {id:13,tipo:"Verdadero / Falso",texto:"Los cazadores podran inscribir aquellas armas que correspondan a la naturaleza y clase de caza que efectuen, pudiendo sus armas ser semiautomaticas.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Las armas de funcionamiento semiautomatico no pueden ser inscritas para fines de caza."},
+  {id:14,tipo:"Verdadero / Falso",texto:"Constituye circunstancia agravante de los delitos de la ley, dotar las armas o municiones de dispositivos o caracteristicas que tengan por finalidad hacerlas mas eficaces, ocasionar mas dano o facilitar la impunidad.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Eso constituye una agravante segun la Ley 17.798."},
+  {id:15,tipo:"Verdadero / Falso",texto:"Para la transferencia de un arma tiene que asistir el comprador y el vendedor. Solo en casos justificados y autorizados por la AF, el vendedor podra entregar un poder notarial.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Ambas partes deben asistir; el poder notarial solo se admite en casos calificados y autorizados."},
+  {id:16,tipo:"Verdadero / Falso",texto:"Una persona con anotacion por violencia intrafamiliar en el Certificado de Antecedentes esta autorizada para inscribir solo un arma.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Las personas sancionadas por Ley de Violencia Intrafamiliar no pueden inscribir ningun tipo de arma."},
+  {id:17,tipo:"Verdadero / Falso",texto:"Esta permitido realizar modificaciones caseras a las municiones para que estas causen o provoquen mayor dano.",options:["Verdadero","Falso"],correct:1,exp:"Falso. La ley prohibe expresamente realizar modificaciones a las municiones."},
+  {id:18,tipo:"Verdadero / Falso",texto:"La transferencia de armas de fuego debera efectuarse ante la Autoridad Fiscalizadora, la que exigira al comprador los requisitos legales para la inscripcion de armas.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. La transferencia se realiza ante la AF, que exige los requisitos de inscripcion al comprador."},
+  {id:19,tipo:"Verdadero / Falso",texto:"La cantidad autorizada de armas inscritas como de defensa personal es solo 02 armas; los deportistas pueden inscribir hasta 06 armas adicionales para caza o deporte.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El limite es 2 armas de defensa personal, con posibilidad de 6 adicionales para deportistas."},
+  {id:20,tipo:"Verdadero / Falso",texto:"Las armas inscritas para coleccion no pueden ser empleadas para salir a cazar.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Las armas de coleccion no pueden usarse para caza, deporte, defensa ni portarse."},
+  {id:21,tipo:"Verdadero / Falso",texto:"En caso de que transcurridos los 90 dias no se ha efectuado la transferencia de un arma heredada (por fallecimiento), se debe dejar esta en custodia en la Autoridad Fiscalizadora.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Si no se efectua la transferencia en 90 dias, el arma debe entregarse a la AF."},
+  {id:22,tipo:"Verdadero / Falso",texto:"La cantidad maxima de cartuchos de proyectil multiple (escopeta) para persona con permiso de transporte vigente de caza o deporte es de 3.000 unidades por arma inscrita al ano.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El maximo es 3.000 unidades por arma inscrita con permiso de caza/deporte."},
+  {id:23,tipo:"Verdadero / Falso",texto:"Para transportar un arma de caza, esta debe ir armada, descargada y en su caja o funda.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El transporte de armas de caza exige que vayan armadas, descargadas y en su estuche o funda."},
+  {id:24,tipo:"Verdadero / Falso",texto:"Para otorgar permiso de transporte de armas de caza, la AF exigira al interesado, entre otros, la autorizacion del SAG vigente.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Se requiere la autorizacion vigente del SAG para obtener el permiso de transporte de caza."},
+  {id:25,tipo:"Verdadero / Falso",texto:"Toda persona natural o juridica puede adquirir e inscribir una maquina recargadora de proyectil unico.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Solo se autoriza la compra e inscripcion de maquinas recargadoras de proyectil unico a los clubes de tiro y deportistas calificados."},
+  {id:26,tipo:"Verdadero / Falso",texto:"Ninguna persona podra poseer o tener armas de fabricacion artesanal ni armas transformadas respecto de su condicion original, sin autorizacion de la DGMN.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Las armas artesanales o modificadas sin autorizacion estan prohibidas."},
+  {id:27,tipo:"Verdadero / Falso",texto:"Los permisos de porte de arma tienen una duracion de 1 ano.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El permiso de porte tiene duracion maxima de 1 ano."},
+  {id:28,tipo:"Verdadero / Falso",texto:"Las armas inscritas como de coleccion no podran usarse para deporte, caza o defensa personal, pero si se podra adquirir municion para ellas.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Para armas inscritas con fines de coleccion no se puede adquirir municion."},
+  {id:29,tipo:"Verdadero / Falso",texto:"Se puede inscribir con fines de coleccion cualquier tipo de armas, pudiendo ser nuevas y antiguas manteniendo sus caracteristicas y estado original.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Solo se pueden inscribir armas permitidas por la Ley para coleccion."},
+  {id:30,tipo:"Verdadero / Falso",texto:"En caso de control domiciliario por parte de la AF o Carabineros, el poseedor o tenedor estara obligado a exhibir el arma.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El poseedor esta obligado a exhibir el arma durante el control domiciliario."},
+  {id:31,tipo:"Verdadero / Falso",texto:"Todas las personas pueden adquirir municiones ya sea que tengan o no armas inscritas.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Solo se permite comprar y almacenar municion a las personas con armas inscritas a su nombre y del calibre de estas."},
+  {id:32,tipo:"Verdadero / Falso",texto:"Estan sometidas a control las armas de fuego, sea cual fuere su calibre, sus partes y piezas.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. La Ley 17.798 somete a control todas las armas de fuego, sus partes y piezas."},
+  {id:33,tipo:"Verdadero / Falso",texto:"En ningun caso el padron servira como permiso para portar o transportar el arma fuera del domicilio declarado.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El padron de inscripcion no constituye permiso de porte ni de transporte."},
+  {id:34,tipo:"Verdadero / Falso",texto:"En la transferencia de un arma el comprador debe obtener una guia de libre transito.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El nuevo dueno necesita una Guia de Libre Transito para trasladar el arma al nuevo domicilio."},
+  {id:35,tipo:"Verdadero / Falso",texto:"Se denomina arma de fantasia a las que esconden su verdadera finalidad bajo una apariencia inofensiva.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Las armas de fantasia son aquellas que ocultan su naturaleza bajo apariencia inofensiva."},
+  {id:36,tipo:"Verdadero / Falso",texto:"La DGMN y las Autoridades Fiscalizadoras podran, en virtud de una resolucion fundada, denegar, suspender, condicionar o limitar autorizaciones, incluyendo la inscripcion de armas.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Las autoridades tienen facultad de denegar o suspender autorizaciones mediante resolucion fundada."},
+  {id:37,tipo:"Verdadero / Falso",texto:"La inscripcion de un arma faculta al poseedor o tenedor para portar el arma a lo largo del territorio nacional.",options:["Verdadero","Falso"],correct:1,exp:"Falso. La inscripcion solo autoriza mantener el arma en el domicilio declarado; no permite porte."},
+  {id:38,tipo:"Verdadero / Falso",texto:"La Ley que controla lo relacionado con armas y municiones es la Ley 17.798 sobre Control de Armas y Elementos Similares.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. La Ley 17.798, actualizada por la Ley 20.061 del 2005, regula el control de armas."},
+  {id:39,tipo:"Verdadero / Falso",texto:"Para salir a cazar es necesario el permiso del SAG otorgado por el Ministerio de Agricultura y contar con el permiso de transporte de armas de la AF.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Se necesitan ambos permisos: el del SAG y el de transporte de la AF."},
+  {id:40,tipo:"Verdadero / Falso",texto:"La tenencia maxima de municion permitida en el domicilio para armas inscritas para defensa personal es de 100 unidades por arma inscrita.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El maximo es 100 cartuchos por arma inscrita para defensa personal."},
+  {id:41,tipo:"Verdadero / Falso",texto:"El certificado de asistencia tecnica del arma sirve para que el poseedor compruebe ser el dueno del arma.",options:["Verdadero","Falso"],correct:1,exp:"Falso. El Certificado de Asistencia Tecnica acredita las caracteristicas tecnicas del arma, no su propiedad."},
+  {id:42,tipo:"Verdadero / Falso",texto:"La persona que tiene un arma inscrita debe acreditar sus conocimientos sobre conservacion, mantenimiento, manejo y aptitud psicofisica cada 5 anos.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. La acreditacion debe renovarse cada 5 anos."},
+  {id:43,tipo:"Verdadero / Falso",texto:"La acreditacion cada 5 anos es por cada arma inscrita.",options:["Verdadero","Falso"],correct:1,exp:"Falso. La acreditacion cada 5 anos es por la persona, no por arma."},
+  {id:44,tipo:"Verdadero / Falso",texto:"El poseedor de un arma que cambie de domicilio cuenta con un plazo maximo de 15 dias para informar esta situacion ante la AF.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El plazo para informar el cambio de domicilio es de 15 dias."},
+  {id:45,tipo:"Verdadero / Falso",texto:"En caso de robo o extravio de un arma, el tenedor informara por escrito a la AF y dejara constancia en Carabineros o PDI en un plazo de 5 dias desde que se tuvo conocimiento del hecho.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El plazo para reportar robo o extravio es de 5 dias."},
+  {id:46,tipo:"Verdadero / Falso",texto:"Las transferencias solo pueden efectuarse con un poder simple por cualquier persona.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Las transferencias deben efectuarse ante la AF con presencia del vendedor y comprador; en casos calificados el vendedor puede entregar un Poder Notarial."},
+  {id:47,tipo:"Verdadero / Falso",texto:"Al tener armas inscritas para caza y contar con el permiso del SAG vigente, se puede solicitar permiso de transporte a la AF.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El permiso SAG vigente es uno de los requisitos para solicitar el permiso de transporte de caza."},
+  {id:48,tipo:"Verdadero / Falso",texto:"Al inscribir un arma con uso de coleccion, solo podra adquirir 100 tiros al ano.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Para armas inscritas con uso de coleccion no se puede adquirir municion en absoluto."},
+  {id:49,tipo:"Verdadero / Falso",texto:"El poseedor de un arma inscrita podra ser autorizado para transportarla y mantenerla en el lugar que indique hasta por 180 dias.",options:["Verdadero","Falso"],correct:1,exp:"Falso. El plazo maximo autorizado es de 60 dias, no 180."},
+  {id:50,tipo:"Verdadero / Falso",texto:"En caso de salir temporalmente del domicilio, se podran dejar las armas y municiones hasta por 60 dias en custodia en la AF.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Se pueden dejar en custodia en la AF hasta por 60 dias."},
+  {id:51,tipo:"Verdadero / Falso",texto:"Toda persona puede comprar cualquier tipo y cantidad de municiones.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Solo se autoriza comprar municion a personas con armas inscritas a su nombre y del calibre de estas."},
+  {id:52,tipo:"Verdadero / Falso",texto:"Los canones de un arma se pueden recortar para hacerla mas portatil o comoda.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Al recortar el canon de un arma, esta pasa a ser de posesion y tenencia prohibida."},
+  {id:53,tipo:"Verdadero / Falso",texto:"En caso de que un Padron de Inscripcion se extravie o deteriore, se debera solicitar una copia de padron en cualquier Autoridad Fiscalizadora del pais.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Se puede solicitar copia del padron en cualquier AF del pais."},
+  {id:54,tipo:"Verdadero / Falso",texto:"Para una reinscripcion de armas, se deben presentar fisicamente a la AF aunque hayan sido inscritas el ano anterior.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El tramite de reinscripcion requiere presentarse fisicamente en la AF."},
+  {id:55,tipo:"Verdadero / Falso",texto:"Los Permisos de Transporte para uso deportivo y de caza no constituyen autorizacion de porte. Las armas deben trasladarse al lugar de actividad descargadas y en sus cajas, estuches o fundas.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El permiso de transporte no es permiso de porte, y las armas deben ir descargadas y en su estuche."},
+  {id:56,tipo:"Verdadero / Falso",texto:"Se pueden realizar transferencias de armas de fuego que figuren con constancia de robo, extravio o en custodia.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Las armas que figuren con constancias de robo, extravio o en custodia no pueden ser transferidas."},
+  {id:57,tipo:"Verdadero / Falso",texto:"Son armas prohibidas las armas hechizas, armas de fantasia y modificadas sin la autorizacion de la DGMN.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Esas categorias de armas estan expresamente prohibidas."},
+  {id:58,tipo:"Verdadero / Falso",texto:"Las escopetas de caza con canon recortado no son armas permitidas.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Las escopetas con canon recortado son armas prohibidas."},
+  {id:59,tipo:"Verdadero / Falso",texto:"Durante control domiciliario por la AF o Carabineros (con orden escrita), el tenedor responsable tiene la obligacion de exhibir el arma inscrita.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El poseedor debe exhibir el arma cuando se realiza control domiciliario con orden escrita."},
+  {id:60,tipo:"Verdadero / Falso",texto:"La transferencia de armas de fuego debera efectuarse ante la AF y en una notaria, que exigiran al comprador los requisitos legales.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Las transferencias solo deben realizarse ante las Autoridades Fiscalizadoras, no en notarias."},
+  {id:61,tipo:"Verdadero / Falso",texto:"Para trasladar un arma desde el domicilio a otro lugar determinado, la AF debera otorgar una Guia de Libre Transito.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Se requiere Guia de Libre Transito para el traslado de armas."},
+  {id:62,tipo:"Verdadero / Falso",texto:"Para la inscripcion de un arma no sera necesario presentar el Certificado del Banco de Pruebas.",options:["Verdadero","Falso"],correct:1,exp:"Falso. El Certificado del Banco de Pruebas es un requisito obligatorio para la inscripcion del arma."},
+  {id:63,tipo:"Verdadero / Falso",texto:"Cada deportista o cazador podra solicitar el permiso de transporte hasta por un maximo de seis armas inscritas.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El permiso de transporte puede solicitarse para hasta 6 armas inscritas para deportistas/cazadores."},
+  {id:64,tipo:"Verdadero / Falso",texto:"Una persona sancionada por Violencia Intrafamiliar (Ley 19.325) puede inscribir armas, pero no puede solicitar permiso de porte o transporte.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Una persona sancionada por VIF no puede inscribir ningun tipo de arma de fuego."},
+  {id:65,tipo:"Verdadero / Falso",texto:"El control domiciliario solo podra realizarse entre las 08:00 y las 22:00 horas y no requerira aviso previo.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El control domiciliario se realiza entre las 8 y las 22 horas, sin aviso previo."},
+  {id:66,tipo:"Verdadero / Falso",texto:"Estan permitidas las armas cortas de cualquier calibre que funcionen por automatismo total.",options:["Verdadero","Falso"],correct:1,exp:"Falso. La ley solo permite la inscripcion de armas cortas con funcionamiento semiautomatico."},
+  {id:67,tipo:"Verdadero / Falso",texto:"Ninguna persona podra portar armas fuera del bien raiz declarado en su inscripcion sin la autorizacion de las Autoridades Fiscalizadoras.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Se requiere autorizacion expresa para portar el arma fuera del domicilio inscrito."},
+  {id:68,tipo:"Verdadero / Falso",texto:"Para inscribir un arma, el examen medico debe ser otorgado por un medico psiquiatra.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El examen debe ser realizado por un medico psiquiatra, no un psicologo."},
+  {id:69,tipo:"Verdadero / Falso",texto:"El Certificado de Antecedentes para Fines Especiales tiene una vigencia de 120 dias contados desde su emision.",options:["Verdadero","Falso"],correct:1,exp:"Falso. La vigencia del Certificado de Antecedentes para Fines Especiales es de 60 dias."},
+  {id:70,tipo:"Verdadero / Falso",texto:"Las personas autorizadas para portar o transportar armas que deban viajar por via aerea podran mantener sus armas consigo durante el viaje.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Las armas deben ser declaradas y entregadas en el aeropuerto al momento de abordar."},
+  {id:71,tipo:"Verdadero / Falso",texto:"Los Permisos de Transporte para uso deportivo y de caza en ningun caso constituyen autorizacion para portar el arma.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El permiso de transporte no es permiso de porte."},
+  {id:72,tipo:"Verdadero / Falso",texto:"En algunos casos se autoriza realizar modificaciones caseras a las municiones para que sean mas daninas en defensa propia.",options:["Verdadero","Falso"],correct:1,exp:"Falso. No se pueden hacer modificaciones caseras a las armas ni a las municiones bajo ninguna circunstancia."},
+  {id:73,tipo:"Verdadero / Falso",texto:"Para la inscripcion de un arma, el examen medico puede ser reemplazado por uno psicologico.",options:["Verdadero","Falso"],correct:1,exp:"Falso. El examen debe ser realizado exclusivamente por un medico Psiquiatra."},
+  {id:74,tipo:"Verdadero / Falso",texto:"El almacenamiento maximo de cartuchos de proyectil multiple en el domicilio, para persona con permiso de transporte para caza o deporte vigente, es de 2.000 en total.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El maximo es 2.000 cartuchos de proyectil multiple con permiso de transporte vigente."},
+  {id:75,tipo:"Verdadero / Falso",texto:"Al transferir el arma de fuego, el antiguo propietario no puede mantener en su poder la municion de esta.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Al transferir el arma, el vendedor no puede conservar la municion correspondiente."},
+  {id:76,tipo:"Verdadero / Falso",texto:"Cuando fallece una persona, automaticamente las armas de fuego que tenia inscritas pasan a nombre del heredero que las recibio en la posesion efectiva.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Se debe realizar una transferencia por defuncion ante la Autoridad Fiscalizadora; no hay traspaso automatico."},
+  {id:77,tipo:"Verdadero / Falso",texto:"Las escopetas de todos los calibres usan cartuchos de proyectil multiple, cuya caracteristica es que al dispararse salen multiples proyectiles por la boca del arma.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Las escopetas usan cartuchos de proyectil multiple (perdigones o postas)."},
+  {id:78,tipo:"Verdadero / Falso",texto:"Las pistolas son de funcionamiento tiro a tiro y su sistema de carga es de tambor.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Las pistolas son semiautomaticas y su sistema de carga es a traves de un cargador, no de tambor."},
+  {id:79,tipo:"Verdadero / Falso",texto:"La cantidad maxima de armas que puede inscribir un coleccionista es de 200 armas.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El maximo para coleccionistas es 200 armas."},
+  {id:80,tipo:"Verdadero / Falso",texto:"Las personas mayores de 65 anos no pueden inscribir armas de fuego y quienes ya las tienen deben transferirlas.",options:["Verdadero","Falso"],correct:1,exp:"Falso. No hay limite de edad para inscribir armas; solo deben cumplir con los requisitos legales."},
+  {id:81,tipo:"Verdadero / Falso",texto:"En caso de salir temporalmente del domicilio, puede dejar en custodia el arma y municiones en la AF hasta por 60 dias.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El plazo maximo de custodia en la AF es 60 dias."},
+  {id:82,tipo:"Verdadero / Falso",texto:"Los coleccionistas en municion inscritos como tales podran mantener hasta tres proyectiles de cada tipo.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Los coleccionistas de municion pueden mantener hasta 3 proyectiles de cada tipo."},
+  {id:83,tipo:"Verdadero / Falso",texto:"Los tramites de inscripcion de un arma los puede realizar una persona de la armeria mediante un poder notarial del comprador.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Los tramites de inscripcion de un arma deben ser efectuados en forma personal por el interesado."},
+  {id:84,tipo:"Verdadero / Falso",texto:"Para salir a cazar se debe contar con un arma inscrita y el permiso del SAG, sin necesidad del permiso de transporte.",options:["Verdadero","Falso"],correct:1,exp:"Falso. Tambien se debe contar con el permiso de transporte otorgado por la Autoridad Fiscalizadora."},
+  {id:85,tipo:"Verdadero / Falso",texto:"Para trasladar un arma con permiso de transporte, esta debe ir armada, cargada y en su estuche o funda.",options:["Verdadero","Falso"],correct:1,exp:"Falso. El traslado debe efectuarse con el arma descargada (armada y en su estuche o funda, pero descargada)."},
+  {id:86,tipo:"Verdadero / Falso",texto:"La inscripcion faculta al poseedor para trasladar y guardar el arma en cualquier bien raiz que posea, aunque sea diferente al domicilio declarado.",options:["Verdadero","Falso"],correct:1,exp:"Falso. La inscripcion solo autoriza mantener el arma en el domicilio declarado."},
+  {id:87,tipo:"Verdadero / Falso",texto:"Una persona con armas inscritas debe acreditar sus conocimientos y aptitudes psiquicas y fisicas cada 3 anos.",options:["Verdadero","Falso"],correct:1,exp:"Falso. La acreditacion se debe realizar cada 5 anos, no cada 3."},
+  {id:88,tipo:"Verdadero / Falso",texto:"Al cambiar el domicilio declarado, se tiene un plazo maximo de 15 dias para solicitar la actualizacion ante la AF, presentando un nuevo Certificado de Residencia de Carabineros.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El plazo es 15 dias y se requiere nuevo Certificado de Residencia de Carabineros."},
+  {id:89,tipo:"Verdadero / Falso",texto:"El permiso de transporte de armas tiene vigencia de 2 anos y el de porte 1 ano.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Transporte: 2 anos; Porte: 1 ano."},
+  {id:90,tipo:"Verdadero / Falso",texto:"La inscripcion de un arma de fuego se acredita con el Padron de Inscripcion entregado por la Autoridad Fiscalizadora.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El Padron de Inscripcion es el documento que acredita la inscripcion del arma."},
+  {id:91,tipo:"Verdadero / Falso",texto:"El certificado de asistencia tecnica del arma sirve para que el poseedor compruebe ser el dueno del arma.",options:["Verdadero","Falso"],correct:1,exp:"Falso. El Certificado de Asistencia Tecnica se exige para constatar las caracteristicas tecnicas del arma, no la propiedad."},
+  {id:92,tipo:"Verdadero / Falso",texto:"El comprador de un arma no puede retirarla de la armeria hasta que demuestre su inscripcion mediante el Padron entregado por la AF.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El arma no puede entregarse por el comerciante hasta que se demuestre la inscripcion con el Padron."},
+  {id:93,tipo:"Verdadero / Falso",texto:"El examen del Medico Psiquiatra que se solicita como requisito para la inscripcion tiene vigencia de 120 dias.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El certificado psiquiatrico tiene vigencia de 120 dias."},
+  {id:94,tipo:"Verdadero / Falso",texto:"Las armas de fuego nuevas solo pueden adquirirse en casas comerciales (armerias) autorizadas por la DGMN.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Solo se pueden adquirir armas nuevas en armerias autorizadas por la DGMN."},
+  {id:95,tipo:"Verdadero / Falso",texto:"En transferencias de armas, si el vendedor no puede concurrir, puede entregar un poder notarial. Al transferir, el nuevo dueno solicita una Guia de Libre Transito para el traslado.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El poder notarial se admite en casos justificados, y se requiere GLT para el traslado."},
+  {id:96,tipo:"Verdadero / Falso",texto:"Para hacer alguna reparacion al arma, se debera solicitar una guia de libre transito ante la Autoridad Fiscalizadora.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Se requiere Guia de Libre Transito para trasladar el arma a reparacion."},
+  {id:97,tipo:"Verdadero / Falso",texto:"Para certificar domicilio conocido, el interesado debera presentar un Certificado de Residencia otorgado por Carabineros de Chile.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El Certificado de Residencia de Carabineros es el documento requerido para acreditar domicilio."},
+  {id:98,tipo:"Verdadero / Falso",texto:"Para inscribir un fusil de carga unica o repeticion con uso de caza se debe contar con la autorizacion del SAG para caza mayor.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. Se requiere la autorizacion del SAG para caza mayor al inscribir fusiles de caza."},
+  {id:99,tipo:"Verdadero / Falso",texto:"Al tener un arma inscrita para defensa personal, se podran mantener almacenados en el domicilio 100 cartuchos del calibre del arma.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. El maximo permitido es 100 cartuchos por arma inscrita para defensa personal."},
+  {id:100,tipo:"Verdadero / Falso",texto:"La transferencia de armas de fuego debera efectuarse ante la AF, la que exigira al comprador los requisitos establecidos en la ley para inscripcion de armas.",options:["Verdadero","Falso"],correct:0,exp:"Correcto. La transferencia se realiza ante la AF, que exige al comprador cumplir los mismos requisitos de inscripcion."},
+  // ===== SELECCION MULTIPLE (id 101-140) =====
+  {id:101,tipo:"Seleccion Multiple",texto:"Que elementos tienen las armas para permitir una mejor direccion del proyectil en el proceso de disparo?",options:["Un disparador sensible a la presion del dedo","Un balanceo equilibrado","El alza y punto de mira","El anima lisa de un canon"],correct:2,exp:"El alza y el punto de mira son los elementos de punteria que permiten apuntar y dirigir el proyectil."},
+  {id:102,tipo:"Seleccion Multiple",texto:"El disparador de un arma es la pieza que permite:",options:["Accionar la corredera para que la municion suba al canon","Depositar la municion y expulsarla por un resorte","Accionar el mecanismo de la aguja percutora","Golpear la municion para que salga el proyectil del arma"],correct:2,exp:"El disparador acciona el mecanismo de la aguja percutora, que golpea el fulminante de la municion."},
+  {id:103,tipo:"Seleccion Multiple",texto:"En que condiciones se debe transportar un arma de caza?",options:["Armada, cargada y no adosada al cuerpo","Descargada y en su estuche o funda","Armada, descargada y no adosada al cuerpo","Ninguna de las anteriores"],correct:1,exp:"El arma de caza debe transportarse descargada y en su estuche o funda."},
+  {id:104,tipo:"Seleccion Multiple",texto:"Una de las medidas de mantenimiento que se debe controlar despues de utilizar el armamento es:",options:["Realizar reparaciones menores producidas por el tiro","Recoger todas las vainillas utilizadas","Realizar un buen aseo del armamento","Guardar el arma descargada en su estuche o funda"],correct:2,exp:"El aseo del armamento despues del tiro es una medida fundamental de mantenimiento."},
+  {id:105,tipo:"Seleccion Multiple",texto:"Los siguientes son elementos para el aseo del arma:",options:["Desoxiol y/o WD-40","Parafina","Grasa diluida en agua destilada","Detergente para metales"],correct:0,exp:"Los productos adecuados para aseo de armas son el Desoxiol y/o WD-40, junto con baquetas y panos."},
+  {id:106,tipo:"Seleccion Multiple",texto:"Un arma con su canon obstruido por barro puede ser peligroso para el usuario?",options:["No, pero disminuye el alcance del proyectil","Si, porque se puede expandir en forma violenta el canon por obstruccion","No, porque la fuerza del proyectil saca la obstruccion","Todas las anteriores"],correct:1,exp:"Un canon obstruido puede provocar que el canon reviente por la presion generada al disparar."},
+  {id:107,tipo:"Seleccion Multiple",texto:"No es conveniente usar municiones que presenten las siguientes caracteristicas:",options:["Almacenada en un lugar humedo","Con muestras de haber sido golpeada","No conocer su procedencia","Todas las anteriores"],correct:3,exp:"Todas esas condiciones hacen que la municion sea peligrosa o poco confiable."},
+  {id:108,tipo:"Seleccion Multiple",texto:"Por que es recomendable usar protectores de oidos en el poligono cuando se dispara?",options:["Porque esta estipulado en la ACHS para el empleo de armas de fuego","Porque protege los timpanos de los estampidos por disparos laterales","Porque disminuye el trauma acustico","Todas las anteriores"],correct:2,exp:"El uso de protectores auditivos es fundamental para disminuir el trauma acustico producido por los disparos."},
+  {id:109,tipo:"Seleccion Multiple",texto:"Por que en el poligono de tiro las armas deben apuntar siempre hacia arriba y en direccion al blanco cuando no se esta disparando?",options:["Por seguridad de terceros","Por medidas de seguridad propia","Ante la posibilidad de un disparo accidental, este se pierda en el vacio","Todas las anteriores"],correct:3,exp:"Es una medida de seguridad integral: protege al tirador, a terceros y en caso de disparo accidental el proyectil se pierde de forma segura."},
+  {id:110,tipo:"Seleccion Multiple",texto:"Cuando estoy en la linea de tiro esperando la orden de disparar, el arma debe:",options:["Estar asegurada sin el cargador y preparada","Estar con el cargador puesto, desasegurada y dedo en el disparador","Preparada, asegurada, dedo fuera del disparador esperando la orden de fuego","Desasegurada, apuntando hacia abajo, dedo en el disparador"],correct:2,exp:"La posicion correcta de espera es con el arma preparada, asegurada y el dedo fuera del disparador."},
+  {id:111,tipo:"Seleccion Multiple",texto:"Cuando realizo el desarme del arma para su limpieza, esta debe estar:",options:["Preparada con cargador puesto y asegurada","Asegurada y con cargador puesto","Asegurada sin el cargador y preparada","Sin preparar, asegurada y sin cargador puesto"],correct:3,exp:"Para limpiar el arma debe estar sin preparar, asegurada y sin cargador puesto."},
+  {id:112,tipo:"Seleccion Multiple",texto:"Por que razon en la linea de tiro el dedo debe estar fuera del disparador?",options:["El dedo se cansa menos antes de disparar","Por una medida de seguridad propia y de terceros","Porque el instructor dira cuando introducirlo en el disparador","Por una razon disciplinaria del instructor"],correct:1,exp:"Es una medida de seguridad fundamental para evitar disparos accidentales que afecten al tirador y a terceros."},
+  {id:113,tipo:"Seleccion Multiple",texto:"Cuando dejo de disparar en la linea de tiro debo:",options:["Girarme y retirarme porque ya termine","Mantenerme en la linea de tiro hasta que me retiren el arma","Retirar el cargador, verificar que el arma este descargada y asegurar","Ir de inmediato a verificar el blanco"],correct:2,exp:"Se debe retirar el cargador, verificar que el arma este descargada y luego asegurarla."},
+  {id:114,tipo:"Seleccion Multiple",texto:"El arma debe ser almacenada en el hogar de la siguiente forma:",options:["Preparada y lista para ser usada","Preparada en un lugar fuera del alcance de los ninos","Sin cargador y en un lugar seguro","Sin preparar, con municion sobre un mueble alto"],correct:2,exp:"El arma debe almacenarse sin cargador y en un lugar seguro con llave."},
+  {id:115,tipo:"Seleccion Multiple",texto:"Las posiciones de tiro me permiten:",options:["Mejorar el rendimiento del tiro","Mantener una posicion que me canse menos","Mantener una posicion equilibrada y controlar el arma","Que al instructor le sea facil corregir los errores de disparo"],correct:2,exp:"Las posiciones de tiro permiten mantener una posicion equilibrada y un control adecuado del arma."},
+  {id:116,tipo:"Seleccion Multiple",texto:"Para optimizar el proceso del disparo, el ciclo de la buena punteria consiste en:",options:["Verificar ocularmente los aparatos de punteria con el blanco","Hacer un disparo de prueba para ver donde llegan los disparos","Disparar al blanco y arreglar los aparatos de punteria","Disparar varias veces y ver el porcentaje de impactos"],correct:0,exp:"La buena punteria consiste en verificar ocularmente que los aparatos de punteria (alza y punto de mira) esten alineados con el blanco."},
+  {id:117,tipo:"Seleccion Multiple",texto:"Los cartuchos empleados en armas de canon estriado (fusiles, carabinas, rifles, pistolas y revolvers) se denominan:",options:["Cartuchos de proyectil unico","Perdigones","Cartuchos de proyectil multiple","Fulminantes"],correct:0,exp:"Los cartuchos para armas de canon estriado son cartuchos de proyectil unico."},
+  {id:118,tipo:"Seleccion Multiple",texto:"Los cartuchos de armas de canon liso (escopetas) cuya caracteristica es que salen multiples proyectiles (perdigones o postas) se denominan:",options:["Cartuchos de proyectil unico","Perdigones","Cartuchos de proyectiles multiples","Fulminantes"],correct:2,exp:"Los cartuchos de escopeta son cartuchos de proyectiles multiples (perdigones o postas)."},
+  {id:119,tipo:"Seleccion Multiple",texto:"Las pistolas son de funcionamiento semiautomatico y su sistema de carga de municion es a traves de:",options:["Tambor de 5 tiros","Cargador","Avancarga","Retrocarga"],correct:1,exp:"Las pistolas semiautomaticas se cargan mediante un cargador insertado en la empunadura."},
+  {id:120,tipo:"Seleccion Multiple",texto:"Que actividades se deben realizar en la linea de tiro?",options:["Constatar que la municion es del tipo y calibre del arma","Mantener el arma asegurada y apuntada hacia los blancos","Solo en este lugar se puede cargar el arma y cuando se ordene","Todas las anteriores"],correct:3,exp:"Todas esas actividades son parte del protocolo de seguridad en la linea de tiro."},
+  {id:121,tipo:"Seleccion Multiple",texto:"En que condiciones se debe trasladar un arma que cuenta con permiso de transporte?",options:["Armada, cargada y no puede ir adosada al cuerpo","Armada, descargada y en su estuche o funda","Desarmada, descargada y puede ir adosada al cuerpo","Ninguno de los anteriores"],correct:1,exp:"El arma debe transportarse armada, descargada y en su estuche o funda."},
+  {id:122,tipo:"Seleccion Multiple",texto:"En que condicion de seguridad minima debe transportar el arma un cazador autorizado en el lugar donde realizara su actividad deportiva?",options:["Cargada y lista para disparar","Cargada y asegurada","Descargada y asegurada","Ninguna, el arma es segura"],correct:1,exp:"El cazador en el lugar de caza puede transportar el arma cargada y asegurada (condicion minima de seguridad)."},
+  {id:123,tipo:"Seleccion Multiple",texto:"Cuales de estas actividades son parte del mantenimiento de un arma de fuego?",options:["Revision y limpieza","Ajuste y apriete","Lubricacion","Todas las anteriores"],correct:3,exp:"El mantenimiento incluye revision, limpieza, ajuste, apriete, reparacion y lubricacion."},
+  {id:124,tipo:"Seleccion Multiple",texto:"Que hace la diferencia principal entre un Revolver y una Pistola?",options:["El canon","Su sistema de carga","Su disparador","El sistema de punteria"],correct:1,exp:"La diferencia principal es el sistema de carga: el revolver usa tambor giratorio y la pistola usa cargador."},
+  {id:125,tipo:"Seleccion Multiple",texto:"Que tipo de arma cuenta con un cilindro de recamara (tambor)?",options:["Fusil","Escopeta","Revolver","Ninguna de las anteriores"],correct:2,exp:"El revolver es el arma que cuenta con cilindro de recamara (tambor giratorio)."},
+  {id:126,tipo:"Seleccion Multiple",texto:"Que pieza del arma debemos presionar para que se produzca el desenganche del percutor y este golpee el fulminante?",options:["Seguro","Tambor","Disparador","Culata"],correct:2,exp:"El disparador (gatillo) es la pieza que al ser presionada libera el percutor para que golpee el fulminante."},
+  {id:127,tipo:"Seleccion Multiple",texto:"Que actividad debe realizar el tirador despues de disparar y mientras permanezca en la linea de tiro?",options:["Asegurarse que el arma no este cargada","No abandonar la linea de tiro mientras no recibe la instruccion","Descansar el arma y asegurarla","Todas las anteriores"],correct:3,exp:"Todas esas acciones son correctas al finalizar el disparo en la linea de tiro."},
+  {id:128,tipo:"Seleccion Multiple",texto:"Que armas permiten la carga de un cartucho en la recamara y requieren extraer manualmente la vainilla para volver a cargar?",options:["Armas de Avancarga","Armas de Carga Unica","Armas de Repeticion","Armas Semiautomaticas"],correct:1,exp:"Las armas de carga unica permiten cargar un cartucho y luego deben extraerse manualmente para recargar."},
+  {id:129,tipo:"Seleccion Multiple",texto:"Con la municion se debe tener, entre otros, los siguientes cuidados:",options:["No golpear ni someter a exceso de calor directo","No usar municion que presente oxidacion","No desarmar la municion","Todas las anteriores"],correct:3,exp:"Todos esos cuidados son necesarios para el manejo seguro de la municion."},
+  {id:130,tipo:"Seleccion Multiple",texto:"Que armas se preparan inicialmente para el disparo y en las siguientes fases el ciclo de funcionamiento se produce automaticamente, pero se debe soltar y volver a oprimir el disparador para cada disparo?",options:["Armas de Carga Unica","Armas de Repeticion","Armas Semiautomaticas","Armas Automaticas"],correct:2,exp:"Las armas semiautomaticas ciclan automaticamente pero requieren oprimir el disparador para cada disparo."},
+  {id:131,tipo:"Seleccion Multiple",texto:"Que armas poseen un ciclo de funcionamiento automatico con solo mantener presionado el disparador?",options:["Armas de Avancarga","Armas de Carga Unica","Armas Semiautomaticas","Armas Automaticas"],correct:3,exp:"Las armas automaticas disparan de forma continua mientras se mantiene el disparador presionado."},
+  {id:132,tipo:"Seleccion Multiple",texto:"Que hecho motiva el aseo de un arma despues de una practica de tiro?",options:["Para la buena presentacion del arma","Para sacar los residuos de polvora sin deflagrar","Para mejorar la precision del arma","Para que el arma no se atasque"],correct:1,exp:"El aseo del arma se realiza principalmente para eliminar los residuos de polvora sin deflagrar."},
+  {id:133,tipo:"Seleccion Multiple",texto:"El orden correcto de los calibres de mayor a menor es:",options:["22, 38, 45, 32","45, 38, 22, 32","22, 32, 38, 45","45, 38, 32, 22"],correct:3,exp:"De mayor a menor: .45, .38, .32, .22."},
+  {id:134,tipo:"Seleccion Multiple",texto:"La proteccion ocular en el poligono de tiro se debe principalmente a:",options:["Proteccion de los rayos UV","Tener un aumento de la visibilidad del blanco","Evitar que salten esquirlas o restos de polvora a los ojos","Observar con mas detalle las anillas del blanco y sus impactos"],correct:2,exp:"La proteccion ocular evita que esquirlas o restos de polvora alcancen los ojos del tirador."},
+  {id:135,tipo:"Seleccion Multiple",texto:"La funcion de la aguja percutora de un arma es:",options:["Controlar la estabilidad del arma en el disparo","Junto al punto de mira, verificar la colimacion","Golpear el fulminante del culote de la municion","Indicar si el arma esta en posicion de seguro"],correct:2,exp:"La aguja percutora golpea el fulminante ubicado en el culote de la municion para iniciar la detonacion."},
+  {id:136,tipo:"Seleccion Multiple",texto:"Las pistolas son semiautomaticas porque:",options:["Pueden disparar en rafaga","Se debe presionar el disparador cada vez que se dispara","Se debe preparar el arma para cada disparo","Pueden disparar en rondas de 3 proyectiles"],correct:1,exp:"Son semiautomaticas porque ciclan automaticamente pero requieren presionar el disparador por cada disparo."},
+  {id:137,tipo:"Seleccion Multiple",texto:"Los cartuchos de proyectiles multiples son:",options:["Los que poseen una determinada cantidad de perdigones","Los que se pueden utilizar en diferentes calibres","Los que tienen multiples propositos dependiendo del blanco","Los que al ser disparados pueden variar su direccion"],correct:0,exp:"Los cartuchos de proyectiles multiples contienen una cantidad determinada de perdigones o postas."},
+  {id:138,tipo:"Seleccion Multiple",texto:"Un lugar ideal para el almacenamiento de un arma de fuego es:",options:["Un lugar humedo para que el arma mantenga su lubricacion","Un lugar que no sea expuesto a altas temperaturas","Un lugar ventilado para evitar el oxido","Un lugar seco y sin humedad entre 10 y 30 grados"],correct:3,exp:"El arma debe almacenarse en un lugar seco, sin humedad y a temperatura entre 10 y 30 grados."},
+  {id:139,tipo:"Seleccion Multiple",texto:"Las medidas principales de seguridad para los cartuchos dirigidas a evitar accidentes son:",options:["Nunca golpear ni someterlos a llamas o calor excesivo","Guardarlos siempre en el cargador o deposito del arma","Mantenerlos en un lugar humedo y cerrado lejos de los ninos","Guardarlos sellados junto a las armas del calibre correspondiente"],correct:0,exp:"La principal medida es no golpear, someter a llamas o calor excesivo los cartuchos."},
+  {id:140,tipo:"Seleccion Multiple",texto:"Las medidas principales de seguridad para evitar accidentes con armas de fuego en el hogar son:",options:["Guardar el arma en un lugar con llave fuera del alcance de los ninos","Mantener el arma separada de la municion","Hacer instruccion didactica a los ninos sobre el peligro de las armas","Todas las anteriores"],correct:3,exp:"Todas esas medidas son correctas y necesarias para la seguridad en el hogar con armas."},
+  // ===== DESARROLLO (id 141-155) =====
+  {id:141,tipo:"Desarrollo (Alternativas)",texto:"Como se llaman las municiones empleadas en armas cortas y largas de canon estriado (fusiles, carabinas, rifles, pistolas y revolvers)?",options:["Cartuchos de proyectil unico","Cartuchos de proyectiles multiples","Perdigones","Fulminantes"],correct:0,exp:"Se denominan cartuchos de proyectil unico, utilizados en armas de canon estriado."},
+  {id:142,tipo:"Desarrollo (Alternativas)",texto:"Como se llaman los cartuchos donde al momento del disparo salen multiples proyectiles (perdigones o postas) por la boca del arma, empleados principalmente en escopetas?",options:["Cartuchos de proyectil unico","Fulminantes","Cartuchos de proyectiles multiples","Proyectiles de punta hueca"],correct:2,exp:"Se denominan cartuchos de proyectiles multiples, utilizados en escopetas."},
+  {id:143,tipo:"Desarrollo (Alternativas)",texto:"Que tipo de sistema de carga usan las pistolas de funcionamiento semiautomatico?",options:["Tambor giratorio","Cargador","Avancarga","Retrocarga manual"],correct:1,exp:"Las pistolas semiautomaticas usan cargador para su sistema de carga."},
+  {id:144,tipo:"Desarrollo (Alternativas)",texto:"En que condiciones se debe trasladar un arma que cuenta con permiso de transporte?",options:["Armada, cargada y en su estuche o funda","Armada, descargada y en su estuche o funda","Desarmada, descargada, puede ir adosada al cuerpo","Cargada y lista para disparar"],correct:1,exp:"Debe trasladarse armada, descargada y en su estuche o funda."},
+  {id:145,tipo:"Desarrollo (Alternativas)",texto:"Que actividades se verifican en el mantenimiento de un arma de fuego?",options:["Solo lubricacion y aseo superficial","Revision, limpieza, ajuste, apriete, reparacion y lubricacion","Solo el estado del canon y el seguro","Conteo de municion disponible"],correct:1,exp:"El mantenimiento incluye revision, limpieza, ajuste, apriete, reparacion y lubricacion."},
+  {id:146,tipo:"Desarrollo (Alternativas)",texto:"Que elementos tienen las armas para permitir una mejor direccion del proyectil en el proceso de disparo?",options:["Un balanceo equilibrado","El disparador sensible a la presion","El alza y el punto de mira","El anima estriada del canon"],correct:2,exp:"El alza y el punto de mira son los elementos de punteria que permiten dirigir el proyectil."},
+  {id:147,tipo:"Desarrollo (Alternativas)",texto:"El disparador de un arma es la pieza que permite:",options:["Depositar la municion en el cargador","Expulsar la vainilla usada","Accionar el mecanismo de la aguja percutora","Controlar la cadencia de disparo"],correct:2,exp:"El disparador acciona el mecanismo de la aguja percutora, que golpea el fulminante."},
+  {id:148,tipo:"Desarrollo (Alternativas)",texto:"Una de las medidas de seguridad que se debe controlar despues de utilizar un arma es:",options:["Guardar el arma cargada en su funda","Realizar un buen aseo del arma","Verificar solamente la cantidad de municion restante","Lubricar unicamente el canon"],correct:1,exp:"Se debe realizar un buen aseo del arma para eliminar residuos de polvora y mantenerla en buen estado."},
+  {id:149,tipo:"Desarrollo (Alternativas)",texto:"Cuales son tres elementos para el aseo de un arma?",options:["Jabon, agua y un trapo","Parafina, aceite y agua destilada","Desoxiol o WD-40, baquetas y panos","Arena, aceite y estopa"],correct:2,exp:"Los elementos correctos para aseo son: Desoxiol o WD-40, baquetas y panos."},
+  {id:150,tipo:"Desarrollo (Alternativas)",texto:"Por que un arma con el canon obstruido por barro puede ser peligrosa para el usuario?",options:["Porque disminuye el alcance del proyectil","Porque dana el punto de mira","Porque puede reventar el canon por obstruccion","Porque el proyectil pierde direccion"],correct:2,exp:"El arma puede reventar el canon por la obstruccion al dispararse."},
+  {id:151,tipo:"Desarrollo (Alternativas)",texto:"Por que es obligatorio usar protectores de oidos en el poligono cuando se dispara?",options:["Porque lo exige la ACHS","Porque el sonido distrae al tirador","Porque disminuye el trauma acustico","Por una norma disciplinaria del poligono"],correct:2,exp:"Los protectores auditivos son obligatorios para disminuir el trauma acustico producido por los disparos."},
+  {id:152,tipo:"Desarrollo (Alternativas)",texto:"Por que en el poligono de tiro las armas deben apuntar siempre hacia arriba y hacia el blanco?",options:["Por reglas esteticas del poligono","Para facilitar la correccion del instructor","Por medidas de seguridad propia y de terceros","Para mantener el arma lubricada"],correct:2,exp:"Es por seguridad propia y de terceros; en caso de disparo accidental el proyectil se pierde de forma controlada."},
+  {id:153,tipo:"Desarrollo (Alternativas)",texto:"En que condicion debe estar el arma cuando se esta en la linea de tiro esperando la orden de disparar?",options:["Con cargador puesto y desasegurada, lista para disparar","Preparada, asegurada, dedo fuera del disparador esperando orden de fuego","Asegurada sin cargador, apuntando al suelo","Desasegurada y apuntando hacia los blancos"],correct:1,exp:"Correcta: preparada, asegurada, con el dedo fuera del disparador, esperando la orden."},
+  {id:154,tipo:"Desarrollo (Alternativas)",texto:"En que condicion debe encontrarse el arma para iniciar su limpieza?",options:["Preparada con cargador puesto","Asegurada y con cargador puesto","Sin preparar, asegurada y sin cargador puesto","Sin preparar y sin seguro"],correct:2,exp:"Para limpiar, el arma debe estar sin preparar, asegurada y sin cargador puesto."},
+  {id:155,tipo:"Desarrollo (Alternativas)",texto:"Como se debe guardar el arma en la casa por medida de seguridad?",options:["Preparada y lista para disparar","Cargada en un cajon cerrado con llave","Sin preparar, sin cargador y en un lugar con llave","Sin preparar, con cargador al lado"],correct:2,exp:"El arma debe guardarse sin preparar, sin cargador y en un lugar cerrado con llave."}
+];
+
+// ============================================================
+// ESTADO
+// ============================================================
+let activeQuestions = [];
+let currentIdx = 0;
+let score = 0;
+let answered = [];
+let currentMode = '';
+const LS_KEY = 'iaf_dificil_v1';
+
+// ============================================================
+// TABS
+// ============================================================
+function showTab(tab, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ============================================================
+// LOCALSTORAGE - MODO DIFICIL
+// ============================================================
+function guardarProgreso() {
+  if (currentMode !== 'dificil') return;
+  try {
+    const state = {
+      questionIds: activeQuestions.map(q => q.id),
+      currentIdx: currentIdx,
+      score: score,
+      answered: answered.map(a => ({
+        correct: a.correct,
+        selectedIdx: a.selectedIdx,
+        questionId: a.question.id
+      }))
+    };
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+function verificarProgreso() {
+  try {
+    const saved = localStorage.getItem(LS_KEY);
+    if (!saved) { ocultarContinuar(); return; }
+    const state = JSON.parse(saved);
+    if (state && typeof state.currentIdx === 'number' && state.currentIdx < (state.questionIds || []).length) {
+      document.getElementById('continuar-info').textContent =
+        'Pregunta ' + (state.currentIdx + 1) + ' de ' + state.questionIds.length +
+        ' — ' + state.score + ' correcta' + (state.score !== 1 ? 's' : '');
+      document.getElementById('continuar-area').style.display = 'block';
+    } else {
+      limpiarLS();
+      ocultarContinuar();
+    }
+  } catch(e) { limpiarLS(); ocultarContinuar(); }
+}
+
+function ocultarContinuar() {
+  document.getElementById('continuar-area').style.display = 'none';
+}
+
+function limpiarLS() {
+  try { localStorage.removeItem(LS_KEY); } catch(e) {}
+}
+
+function continuarDificil() {
+  try {
+    const saved = localStorage.getItem(LS_KEY);
+    if (!saved) return;
+    const state = JSON.parse(saved);
+    activeQuestions = (state.questionIds || [])
+      .map(id => questions.find(q => q.id === id))
+      .filter(Boolean);
+    currentIdx = state.currentIdx || 0;
+    score = state.score || 0;
+    currentMode = 'dificil';
+    answered = (state.answered || [])
+      .map(a => ({ correct: a.correct, selectedIdx: a.selectedIdx, question: questions.find(q => q.id === a.questionId) }))
+      .filter(a => a.question);
+    mostrarQuizUI();
+    mostrarPregunta();
+  } catch(e) { borrarProgreso(); }
+}
+
+function borrarProgreso() {
+  limpiarLS();
+  ocultarContinuar();
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function iniciarQuiz(modo) {
+  currentMode = modo;
+  let pool;
+  if (modo === 'rapido')       pool = shuffle(questions).slice(0, 10);
+  else if (modo === 'medio')   pool = shuffle(questions).slice(0, 20);
+  else if (modo === 'dificil') pool = shuffle([...questions]);
+  else if (modo === 'vf')      pool = shuffle(questions.filter(q => q.tipo === 'Verdadero / Falso'));
+  else if (modo === 'alternativas') pool = shuffle(questions.filter(q => q.tipo === 'Seleccion Multiple'));
+  else if (modo === 'desarrollo')   pool = shuffle(questions.filter(q => q.tipo === 'Desarrollo (Alternativas)'));
+  else pool = shuffle(questions).slice(0, 10);
+
+  activeQuestions = pool;
+  currentIdx = 0;
+  score = 0;
+  answered = [];
+
+  mostrarQuizUI();
+  mostrarPregunta();
+}
+
+function mostrarQuizUI() {
+  document.getElementById('inicio-area').style.display = 'none';
+  document.getElementById('resultado-area').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+}
+
+function mostrarPregunta() {
+  const q = activeQuestions[currentIdx];
+  const total = activeQuestions.length;
+
+  document.getElementById('prog-texto').textContent =
+    'Pregunta ' + (currentIdx + 1) + ' de ' + total;
+  document.getElementById('prog-pts').textContent =
+    score + ' correcta' + (score !== 1 ? 's' : '');
+  document.getElementById('prog-bar').style.width =
+    Math.round((currentIdx / total) * 100) + '%';
+  document.getElementById('q-tipo').textContent = q.tipo;
+  document.getElementById('q-texto').textContent = q.texto;
+
+  const cont = document.getElementById('q-opciones');
+  cont.innerHTML = '';
+  q.options.forEach(function(opt, i) {
+    const btn = document.createElement('button');
+    btn.className = 'opcion-btn';
+    btn.textContent = opt;
+    btn.onclick = function() { seleccionar(i); };
+    cont.appendChild(btn);
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.style.display = 'none';
+  fb.className = 'feedback';
+  document.getElementById('btn-sig').style.display = 'none';
+}
+
+function seleccionar(idx) {
+  const q = activeQuestions[currentIdx];
+  const btns = document.querySelectorAll('.opcion-btn');
+  btns.forEach(function(b) { b.disabled = true; });
+
+  const esCorrecta = (idx === q.correct);
+  if (esCorrecta) score++;
+  btns[q.correct].classList.add('correcta');
+  if (!esCorrecta) btns[idx].classList.add('incorrecta');
+
+  answered.push({ correct: esCorrecta, selectedIdx: idx, question: q });
+  guardarProgreso();
+
+  const fb = document.getElementById('q-feedback');
+  fb.style.display = 'block';
+  fb.className = 'feedback ' + (esCorrecta ? 'correcto' : 'incorrecto');
+  document.getElementById('fb-titulo').textContent = esCorrecta ? 'Correcto' : 'Incorrecto';
+  document.getElementById('fb-exp').textContent = q.exp;
+
+  const btnSig = document.getElementById('btn-sig');
+  btnSig.style.display = 'block';
+  btnSig.textContent = (currentIdx + 1 >= activeQuestions.length) ? 'Ver resultados' : 'Siguiente';
+}
+
+function siguiente() {
+  currentIdx++;
+  if (currentIdx >= activeQuestions.length) mostrarResultado();
+  else mostrarPregunta();
+}
+
+function mostrarResultado() {
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('resultado-area').style.display = 'block';
+
+  if (currentMode === 'dificil') limpiarLS();
+
+  const total = activeQuestions.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-ok').textContent = score;
+  document.getElementById('res-mal').textContent = total - score;
+  document.getElementById('res-tot').textContent = total;
+
+  const lbl = document.getElementById('res-lbl');
+  if (pct >= 80) {
+    lbl.textContent = 'Aprobado';
+    lbl.className = 'res-lbl lbl-aprobado';
+  } else if (pct >= 60) {
+    lbl.textContent = 'Casi — sigue practicando';
+    lbl.className = 'res-lbl lbl-advertencia';
+  } else {
+    lbl.textContent = 'Reprobado — repasa la cartilla';
+    lbl.className = 'res-lbl lbl-reprobado';
+  }
+
+  const lista = document.getElementById('rev-lista');
+  lista.innerHTML = '';
+  answered.forEach(function(ans, i) {
+    const div = document.createElement('div');
+    div.className = 'rev-item ' + (ans.correct ? 'ok' : 'mal');
+    const q = ans.question;
+    let html = '<strong>' + (i + 1) + '.</strong> ' + q.texto;
+    if (!ans.correct) {
+      html += '<br><small><strong>Tu respuesta:</strong> ' + q.options[ans.selectedIdx] + '</small>';
+      html += '<br><small><strong>Correcta:</strong> ' + q.options[q.correct] + '</small>';
+    } else {
+      html += '<br><small>' + q.options[q.correct] + '</small>';
+    }
+    div.innerHTML = html;
+    lista.appendChild(div);
+  });
+}
+
+function reiniciar() {
+  document.getElementById('resultado-area').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('inicio-area').style.display = 'block';
+  verificarProgreso();
+}
+
+document.addEventListener('DOMContentLoaded', verificarProgreso);
+</script>
+</body>
+</html>
